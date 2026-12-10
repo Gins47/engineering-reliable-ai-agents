@@ -25,18 +25,19 @@ Implement one milestone at a time in the order below unless the user explicitly 
 
 ## M02 — Mock order data and shared authorization
 
-**Status:** Not started
+**Status:** In progress — refund-route authorization checks deferred to M04 and M07
 
-- [ ] Create `app/data/orders.json` exactly as specified in SPEC.md (four orders, whole EUR amounts).
-- [ ] Define typed order schema; strictly validate fixture data and compute remaining balance.
-- [ ] Implement JSON order repository; load once, detect duplicate IDs and avoid shared mutable records.
-- [ ] Implement simulated customer identity dependency (`CUS-001`) and common authorized lookup used by both routes.
-- [ ] Define API request/response and decision types; keep natural language refund amount inside `message`.
-- [ ] Test fixture validation, missing/inaccessible orders, authorized access, remaining balance and input validation.
+- [x] Create `app/data/orders.json` exactly as specified in SPEC.md (four orders, whole EUR amounts).
+- [x] Define typed order schema; strictly validate fixture data and compute remaining balance.
+- [x] Implement JSON order repository; load once, detect duplicate IDs and avoid shared mutable records.
+- [ ] Implement shared authorization for the refund routes if confirmed before M04; the unused simulated identity and authorization helpers were removed.
+- [x] Define API request/response and decision types; keep natural language refund amount inside `message`.
+- [x] Test fixture validation, remaining balance and input validation.
+- [ ] Verify missing/inaccessible orders and authorized access through the actual refund routes in M04 and M07.
 
 **Acceptance:** ORD-1004 has paid 950, refunded 100, remaining 850; unknown and unauthorized orders are indistinguishable as HTTP 404 through the shared lookup. No model invocation is needed. No model receives another customer's order. Tests/lint/format pass.
 
-**Evidence:** Pending.
+**Evidence:** The fixture loads and validates once on application startup; ORD-1004 has EUR 850 remaining. A test-only route previously verified authorized access and identical 404 responses; it was removed at the user’s request. The unused authorization helpers were later removed; the planned refund authorization needs confirmation and, if retained, implementation and verification in M04 and M07. Request validation enforces the agreed 1000-character message limit. `uv run --offline --no-sync pytest -q` passed (17 tests), as did `uv run --offline --no-sync ruff check .` and `uv run --offline --no-sync ruff format --check .`, using a temporary uv cache. No model invocation or live API call was made; refund endpoints remain for later milestones. A read-only `GET /orders/{order_id}` route was added subsequently at the user’s request. It returns any synthetic order without authentication or authorization, as requested.
 
 ## M03 — Shared LangChain/OpenRouter model integration
 

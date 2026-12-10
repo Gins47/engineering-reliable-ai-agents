@@ -15,7 +15,9 @@ uv run uvicorn app.main:app --reload
 
 Visit `http://127.0.0.1:8000/health` for liveness and
 `http://127.0.0.1:8000/docs` for the API documentation. The health endpoint does not
-require an API key or contact a model provider.
+require an API key or contact a model provider. Use `/orders/ORD-1001` to view
+synthetic order details. This endpoint has no authentication or authorization and returns
+any order in the fixture; a missing order returns 404. Use synthetic data only.
 
 Run the offline checks with:
 

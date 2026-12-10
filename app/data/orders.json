@@ -1,0 +1,6 @@
+[
+  {"order_id": "ORD-1001", "customer_id": "CUS-001", "status": "DELIVERED", "currency": "EUR", "days_since_delivery": 15, "paid_amount": 800, "refunded_amount": 0},
+  {"order_id": "ORD-1002", "customer_id": "CUS-001", "status": "DELIVERED", "currency": "EUR", "days_since_delivery": 45, "paid_amount": 400, "refunded_amount": 0},
+  {"order_id": "ORD-1003", "customer_id": "CUS-002", "status": "DELIVERED", "currency": "EUR", "days_since_delivery": 10, "paid_amount": 300, "refunded_amount": 0},
+  {"order_id": "ORD-1004", "customer_id": "CUS-001", "status": "DELIVERED", "currency": "EUR", "days_since_delivery": 12, "paid_amount": 950, "refunded_amount": 100}
+]

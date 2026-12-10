@@ -59,6 +59,7 @@ Interpretation guidance for both agents: do not guess missing amounts, silently 
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/health` | Local liveness only; no provider call |
+| GET | `/orders/{order_id}` | Read any synthetic order by ID without authentication or authorization; return 404 if missing |
 | POST | `/refunds/prompt-based` | Version 1 baseline |
 | POST | `/refunds/tool-based` | Version 2 tool-driven evaluation |
 
@@ -68,7 +69,7 @@ Both POST endpoints accept the same body:
 {"order_id": "ORD-1001", "message": "I would like a refund of €600."}
 ```
 
-Require a non-blank order ID and message, forbid unexpected body fields, and apply a documented reasonable message size limit (proposed: 2000 characters). Do not accept `customer_id`, balances, approval flags or an alternative order object from the caller. Treat the explicit authorized `order_id` as authoritative; ask for clarification if user text refers to a different order instead of switching context.
+Require a non-blank order ID and message, forbid unexpected body fields, and limit messages to 1000 characters. Do not accept `customer_id`, balances, approval flags or an alternative order object from the caller. Treat the explicit authorized `order_id` as authoritative; ask for clarification if user text refers to a different order instead of switching context.
 
 Example successful evaluation (illustrative, not measured output):
 

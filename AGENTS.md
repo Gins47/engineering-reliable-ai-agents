@@ -30,6 +30,10 @@ Respect any more specific AGENTS.md in the directory being edited. The specifica
 ## Engineering conventions
 
 - Use Python type hints, clear names, small functions, predictable return values and straightforward control flow. Prefer readable code over clever code.
+- Keep every function at or below 100 lines, simple to understand, and include a short description of its purpose.
+- Add focused tests for meaningful behaviour; avoid unnecessary tests and test-suite bloat.
+- Test only functions and routes that exist in the application; do not create test-only routes or test hypothetical application features.
+- Do not assume unresolved requirements or implementation decisions. Discuss challenges and ask the user before choosing how to proceed.
 - Use FastAPI routers for HTTP, application services for coordination, repositories for data access, plain Python domain functions for business rules, agents for LLM interaction and tools for the AI-facing adapter. Do not put refund policy logic in routes or tool wrappers.
 - Keep model integration centralized and configurable. Both experimental agents must use the same model configuration. Use LangChain `create_agent()` and async invocation from the API.
 - Prefer simple dependency injection and request-local state. Do not introduce global mutable order context, a service locator, unnecessary interfaces, factories for every class, or speculative microservices.
