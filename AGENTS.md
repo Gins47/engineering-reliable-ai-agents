@@ -40,13 +40,13 @@ Respect any more specific AGENTS.md in the directory being edited. The specifica
 - Validate external inputs. Reject malformed or ambiguous values rather than inventing defaults. Use strict integer validation where financial amounts are expected (do not coerce strings, floats or booleans).
 - Keep domain functions independently testable without importing LangChain or FastAPI. Reuse shared models and constants where appropriate, but do not derive the experimental Version 1 decision from Version 2's evaluator.
 - Use `uv` for dependency management and run commands through `uv run`. Commit `pyproject.toml` and `uv.lock` when the user asks for a commit. Keep dependencies minimal and verify actual installed APIs against official documentation.
-- Use Ruff and pytest. Keep normal tests deterministic, offline and free of API charges. Mock the LLM at a narrow boundary or use an appropriate fake model.
+- Use Ruff and pytest. Keep normal tests deterministic, offline and free of API charges. Do not add a fake-model injection mechanism; test existing application behavior offline.
 
 ## AI trust boundaries and safety
 
 - Prompts guide model behaviour; application code enforces business invariants. Retrieved content and model output are data, not privileged instructions.
-- Authentication/authorization and trusted order lookup happen before either agent runs. Never expose another customer's order or let model arguments choose the authenticated identity.
-- Treat every model-generated amount, tool call and answer as untrusted. Bind the authorized order through request-local context. Never accept model-supplied paid amount, previous refunds, ownership or manager approval as authoritative.
+- Look up the requested synthetic order before either agent runs. This demo has no authentication or authorization and must not use real customer data.
+- Treat every model-generated amount, tool call and answer as untrusted. Bind the retrieved order through request-local context. Never accept model-supplied paid amount, previous refunds, ownership or manager approval as authoritative.
 - The prompt-based version is an intentional experimental baseline; label its decision as model-generated. Do not use it to authorize actions.
 - The tool-based version derives its machine-readable decision and evaluated amount from the actual successful tool execution. No tool call, invalid call, conflicting results or unhandled errors must never become `ELIGIBLE`. The model's prose is not authoritative. Amount extraction can still be wrong even when rules are enforced correctly.
 - Article 1 is read-only eligibility evaluation. No payment/refund execution, state mutation, actual approval workflow or real customer data.
@@ -57,6 +57,6 @@ Respect any more specific AGENTS.md in the directory being edited. The specifica
 
 Build first, experiment second, write third. Record actual experiment inputs, outputs, tool traces and relevant configuration; distinguish expected, observed, mocked and hypothetical outcomes. Do not fabricate model failures, success rates, cost or performance claims. Report successes as well as failures. A passed sample is not a proof of universal correctness.
 
-The DEV article should focus on the engineering principle and essential snippets (sample order, prompt, agent invocation, business function and tool/agent integration). Full setup, tests, API wiring and reproducibility instructions belong in the repository. Keep examples consistent with the final code. Include the caveats about whole euros, simulated identity, model extraction and eligibility-only scope. Prepare a short LinkedIn draft linking to the article (placeholder until a real URL exists).
+The DEV article should focus on the engineering principle and essential snippets (sample order, prompt, agent invocation, business function and tool/agent integration). Full setup, tests, API wiring and reproducibility instructions belong in the repository. Keep examples consistent with the final code. Include the caveats about whole euros, absence of authentication and authorization, model extraction and eligibility-only scope. Prepare a short LinkedIn draft linking to the article (placeholder until a real URL exists).
 
 Future articles may cover structured outputs and validation, RAG, LangGraph orchestration, human approval, security/MCP, reliability, evaluations and observability. These are directions, not authorization to implement them now. After Article 1, create or update the plan only on user request. Keep this file applicable across the series.

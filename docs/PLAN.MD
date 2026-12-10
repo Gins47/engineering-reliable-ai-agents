@@ -23,35 +23,35 @@ Implement one milestone at a time in the order below unless the user explicitly 
 
 **Evidence:** Retained the existing Python 3.12 environment and lockfile. `uv sync --offline`, `uv run pytest -q` (1 test), `uv run ruff check .` and `uv run ruff format --check .` passed outside the sandbox. The health endpoint also passed without an environment API key or `.env` file. The sandbox triggered a macOS system-configuration panic when uv attempted synchronization. No live model calls were made.
 
-## M02 — Mock order data and shared authorization
+## M02 — Mock order data and lookup
 
-**Status:** In progress — refund-route authorization checks deferred to M04 and M07
+**Status:** Complete
 
 - [x] Create `app/data/orders.json` exactly as specified in SPEC.md (four orders, whole EUR amounts).
 - [x] Define typed order schema; strictly validate fixture data and compute remaining balance.
 - [x] Implement JSON order repository; load once, detect duplicate IDs and avoid shared mutable records.
-- [ ] Implement shared authorization for the refund routes if confirmed before M04; the unused simulated identity and authorization helpers were removed.
 - [x] Define API request/response and decision types; keep natural language refund amount inside `message`.
 - [x] Test fixture validation, remaining balance and input validation.
-- [ ] Verify missing/inaccessible orders and authorized access through the actual refund routes in M04 and M07.
 
-**Acceptance:** ORD-1004 has paid 950, refunded 100, remaining 850; unknown and unauthorized orders are indistinguishable as HTTP 404 through the shared lookup. No model invocation is needed. No model receives another customer's order. Tests/lint/format pass.
+**Acceptance:** ORD-1004 has paid 950, refunded 100, remaining 850; a missing order returns HTTP 404 through the order route. No model invocation is needed. Tests/lint/format pass.
 
-**Evidence:** The fixture loads and validates once on application startup; ORD-1004 has EUR 850 remaining. A test-only route previously verified authorized access and identical 404 responses; it was removed at the user’s request. The unused authorization helpers were later removed; the planned refund authorization needs confirmation and, if retained, implementation and verification in M04 and M07. Request validation enforces the agreed 1000-character message limit. `uv run --offline --no-sync pytest -q` passed (17 tests), as did `uv run --offline --no-sync ruff check .` and `uv run --offline --no-sync ruff format --check .`, using a temporary uv cache. No model invocation or live API call was made; refund endpoints remain for later milestones. A read-only `GET /orders/{order_id}` route was added subsequently at the user’s request. It returns any synthetic order without authentication or authorization, as requested.
+**Evidence:** The fixture loads and validates once on application startup; ORD-1004 has EUR 850 remaining. A test-only route previously verified authorized access and identical 404 responses; it was removed at the user’s request. The unused authorization helpers were later removed; refund endpoints will use the same order lookup without authorization, as requested. Request validation enforces the agreed 1000-character message limit. `uv run --offline --no-sync pytest -q` passed (17 tests), as did `uv run --offline --no-sync ruff check .` and `uv run --offline --no-sync ruff format --check .`, using a temporary uv cache. No model invocation or live API call was made; refund endpoints remain for later milestones. A read-only `GET /orders/{order_id}` route was added subsequently at the user’s request. It returns any synthetic order without authentication or authorization, as requested.
 
 ## M03 — Shared LangChain/OpenRouter model integration
 
-**Status:** Not started
+**Status:** In progress — model configuration implemented; agent integration checks deferred
 
-- [ ] Implement centralized settings and model factory (`ChatOpenRouter`).
-- [ ] Configure model slug, temperature, timeouts, retry/iteration limits and optional provider pin; keep secrets safe.
-- [ ] Verify actual installed LangChain/OpenRouter API compatibility using official docs and local introspection/tests.
-- [ ] Add fake-model injection boundary and test missing configuration / sanitized upstream failures without network.
-- [ ] Provide an opt-in smoke test command for a live model; run it only with explicit user approval and configured credentials.
+- [x] Implement centralized settings and model factory (`ChatOpenAI` via OpenRouter).
+- [x] Configure model slug, temperature, timeouts, retry/iteration limits and optional provider pin; keep secrets safe.
+- [x] Verify actual installed LangChain/OpenRouter API compatibility using official docs and local introspection/tests.
+- [x] Test missing model configuration offline; do not introduce a fake-model injection boundary.
+- [x] Provide an opt-in smoke test command for a live model; run it only with explicit user approval and configured credentials.
 
 **Acceptance:** Both future agents can use the same factory; ordinary tests and `/health` require no key; no external tracing by default. Offline checks pass. Record live smoke test separately as passed, failed or not run.
 
-**Evidence:** Pending.
+**Evidence:** Model construction and missing-key behavior are tested offline. `uv run --offline --no-sync pytest -q` passed (19 tests), as did Ruff lint and format checks using a temporary uv cache. `uv run --offline --no-sync python -m scripts.openrouter_smoke` is an optional billable live check; not run. The installed model fields and OpenRouter's integration and provider-routing documentation were checked. Overall invocation timeout and sanitized upstream API responses remain for M04, when actual callers exist.
+
+The user reported a successful `OK` response from a separate `ChatOpenAI` diagnostic using OpenRouter. The shared factory and smoke script now use `ChatOpenAI`; the updated shared-factory smoke test has not yet been run live. Provider-specific routing and tool calling remain to be verified live.
 
 ## M04 — Version 1: prompt-based refund agent
 
@@ -59,12 +59,12 @@ Implement one milestone at a time in the order below unless the user explicitly 
 
 - [ ] Implement the first agent with `create_agent(model=..., tools=[], system_prompt=...)`.
 - [ ] Define policy rules and evaluation order in its system prompt. Include interpretation guidance and eligibility-only scope.
-- [ ] Pass authorized order data and customer message separately; do not include full dataset.
+- [ ] Pass retrieved order data and customer message separately; do not include full dataset.
 - [ ] Invoke asynchronously; request basic JSON output and parse strictly. Do not use `response_format` or the domain evaluator to fix model decisions.
-- [ ] Expose `POST /refunds/prompt-based`; authorize before model invocation and set order ID in application.
-- [ ] Test routing, parsing, invalid outputs, timeouts, unavailable model and authorization using fakes.
+- [ ] Expose `POST /refunds/prompt-based`; look up the order before model invocation and set order ID in application.
+- [ ] Add focused offline tests for existing routing, parsing and error handling.
 
-**Acceptance:** Endpoint accepts the contract in SPEC.md, calls a no-tool agent only for an authorized order, returns valid baseline decisions or explicit failures. Output is labelled/documented as model-generated. No financial operation or deterministic refund evaluator exists in this path. Offline checks pass.
+**Acceptance:** Endpoint accepts the contract in SPEC.md, calls a no-tool agent only after the requested order is found, returns valid baseline decisions or explicit failures. Output is labelled/documented as model-generated. No financial operation or deterministic refund evaluator exists in this path. Offline checks pass.
 
 **Evidence:** Pending.
 
@@ -78,7 +78,7 @@ Implement one milestone at a time in the order below unless the user explicitly 
 - [ ] Run baseline cases with same controlled configuration intended for Version 2; repeat selected cases, record actual outputs without cherry-picking.
 - [ ] Draft Section 3 (prompt-based implementation) and Section 4 (limitations) using actual evidence. Distinguish hypothetical concurrency from observed outcomes.
 
-**Acceptance:** Dataset and runner are usable offline with fakes; real results exist for approved runs or experiment status explicitly remains blocked. Never assert a prompt-injection failure that was not observed. If the baseline succeeds, report success and explain limits of empirical reliability. Sections requiring live evidence remain draft until available.
+**Acceptance:** Dataset is usable offline; real runner results exist for approved runs or experiment status explicitly remains blocked. Never assert a prompt-injection failure that was not observed. If the baseline succeeds, report success and explain limits of empirical reliability. Sections requiring live evidence remain draft until available.
 
 **Evidence:** Pending; no live experiments have been executed.
 
@@ -101,14 +101,14 @@ Implement one milestone at a time in the order below unless the user explicitly 
 **Status:** Not started
 
 - [ ] Expose the evaluator through exactly one tool, `check_refund_eligibility(refund_amount: int)`; use strict schema validation.
-- [ ] Bind authorized order via request-local closure or supported LangChain runtime context. No global mutable order; no model-supplied identity or balance.
+- [ ] Bind the retrieved order via request-local closure or supported LangChain runtime context. No global mutable order; no model-supplied identity or balance.
 - [ ] Define a concise role/tool-use prompt without eligibility thresholds. Create agent with shared model and `create_agent()`.
 - [ ] Capture actual successful tool result and evaluated amount; enforce the one-successful-evaluation rule. Treat missing, invalid, conflicting or multiple evaluation calls as specified errors, except valid tool-less clarification/invalid-input outcomes.
-- [ ] Expose `POST /refunds/tool-based` with same request/response contract and common authorization.
+- [ ] Expose `POST /refunds/tool-based` with same request/response contract and shared order lookup.
 - [ ] Ensure final model prose cannot overwrite tool-derived decision or amount; use a deterministic safe explanation where necessary.
-- [ ] Test valid call, no call, invalid types, multiple calls, final-answer contradiction, concurrent request context isolation, upstream errors and shared authorization with fakes.
+- [ ] Add focused offline tests for existing tool validation, result handling and request context isolation.
 
-**Acceptance:** The authoritative eligibility decision originates in the actual Python tool result for the current authorized order. No tool bypass can yield a successful eligibility decision. A wrong amount extracted by the model remains an explicitly documented limitation. No real refunds. Offline checks pass.
+**Acceptance:** The authoritative eligibility decision originates in the actual Python tool result for the current retrieved order. No tool bypass can yield a successful eligibility decision. A wrong amount extracted by the model remains an explicitly documented limitation. No real refunds. Offline checks pass.
 
 **Evidence:** Pending.
 
@@ -119,7 +119,7 @@ Implement one milestone at a time in the order below unless the user explicitly 
 - [ ] Reuse exactly the same scenario dataset, model, provider (where supported), temperature and evaluation criteria for both versions.
 - [ ] Obtain approval for live runs if not covered by the previously authorized budget.
 - [ ] Execute both agents (reuse baseline results only if configuration matches); log actual extracted amount, decisions, tool calls, errors, model/provider and run metadata.
-- [ ] Compare decision accuracy, amount extraction accuracy and end-to-end accuracy, with transparent denominators and separate authorization/clarification cases. Include tool bypass/invalid tool outcomes; report infrastructure failures separately.
+- [ ] Compare decision accuracy, amount extraction accuracy and end-to-end accuracy, with transparent denominators and separate missing-order/clarification cases. Include tool bypass/invalid tool outcomes; report infrastructure failures separately.
 - [ ] Save redacted raw results and a concise results summary in `experiments/results/`. Preserve unexpected results and limitations.
 
 **Acceptance:** Comparison is reproducible with documented commands/settings. No invented measurements or claims of universal correctness. Actual observations distinguish model errors from business rule correctness. If live runs are unavailable, record blocked status and leave comparison incomplete.
@@ -133,7 +133,7 @@ Implement one milestone at a time in the order below unless the user explicitly 
 - [ ] Create article draft in `articles/article-01/article.md`, retaining the agreed introduction and problem statement from below.
 - [ ] Finalize seven sections with only core code snippets (one sample order, system prompt, agent invocation, business function, tool integration); link to full source instead of duplicating FastAPI setup.
 - [ ] Include simple contrasting architecture diagrams and measured experiment outputs, not fabricated examples presented as observations.
-- [ ] Explain demo constraints: fictional policy, whole euros, simulated identity, read-only eligibility, potential extraction errors, no transactional guarantees.
+- [ ] Explain demo constraints: fictional policy, whole euros, absence of authentication and authorization, read-only eligibility, potential extraction errors, no transactional guarantees.
 - [ ] Write `articles/article-01/linkedin.md` as a short personal, thought-provoking post linking to the DEV article (placeholder until published).
 - [ ] Update README with setup, endpoints, offline checks, live experiment opt-in and project limitations. Run final regression/lint/format checks and inspect diff.
 - [ ] Prepare suggested Git tag `article-01-business-rules` and publication notes; do not create tag, push or publish without authorization.
@@ -169,7 +169,6 @@ The company has defined the following fictional business rules:
 - Refund requests must be made within 30 days of delivery for standard refund eligibility.
 - Refunds above €500 require manager approval.
 - The requested refund amount must be positive and cannot exceed the remaining refundable amount.
-- Customers can only request refunds for their own orders.
 
 Consider the following customer request:
 

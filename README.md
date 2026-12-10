@@ -30,3 +30,7 @@ uv run ruff format --check .
 For later model integration, copy `.env.example` to `.env` and configure the local
 OpenRouter key. Never commit `.env`. To inspect the configured key's OpenRouter
 usage, run `uv run python scripts/openrouter_usage.py`.
+
+To check the shared OpenRouter model configuration, run
+`uv run python -m scripts.openrouter_smoke`. This sends a live model request and may
+use OpenRouter credits.

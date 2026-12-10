@@ -9,7 +9,7 @@
 | HTTP | FastAPI, Uvicorn | Async endpoints and built-in Swagger UI |
 | API/data validation | Pydantic v2, pydantic-settings | Strict request, fixture and tool argument validation; environment-based configuration |
 | Agent framework | LangChain, `langchain.agents.create_agent` | Common interface for both approaches; automatic tool loop |
-| Model integration | `langchain-openrouter`, `ChatOpenRouter` | Configurable OpenRouter models and routing |
+| Model integration | `langchain-openai`, `ChatOpenAI` | OpenRouter's OpenAI-compatible API with configurable models and routing |
 | Domain logic | Plain Python | Independently testable, no agent framework dependency |
 | Persistence | Read-only JSON, Python standard library | Minimal reproducible fixtures |
 | Tests | pytest, pytest-asyncio, httpx | Offline unit and API integration tests |
@@ -17,7 +17,7 @@
 | Version control | Git/GitHub | Source, experiment evidence and article snapshots |
 | Publication | DEV Community, LinkedIn | Article and short companion post |
 
-Use a compatible LangChain 1.x release and the dedicated OpenRouter integration; verify the exact package/API versions at setup, then lock resolved dependencies. The OpenRouter integration is documented as beta, so do not assume future versions are backward compatible. Do not invent exact version pins. Avoid direct OpenAI SDK/Agents SDK or alternative model adapters unless a documented compatibility blocker requires user approval. Transitive dependencies are fine; declare direct imports as direct dependencies as appropriate.
+Use a compatible LangChain 1.x release and `ChatOpenAI` with the OpenRouter base URL; verify the installed API and lock resolved dependencies. Do not invent exact version pins. Transitive dependencies are fine; declare direct imports as direct dependencies as appropriate.
 
 ## Local setup (for the bootstrap milestone)
 
@@ -25,7 +25,7 @@ For a new repository only, run from its root; do not reinitialize existing proje
 
 ```bash
 uv init --python 3.12
-uv add fastapi 'uvicorn[standard]' pydantic pydantic-settings langchain langchain-openrouter
+uv add fastapi 'uvicorn[standard]' pydantic pydantic-settings langchain langchain-openai
 uv add --dev pytest pytest-asyncio httpx ruff
 uv sync
 ```
@@ -39,11 +39,11 @@ uv run ruff check .
 uv run ruff format --check .
 ```
 
-Local endpoints: `http://127.0.0.1:8000/health` and `http://127.0.0.1:8000/docs`. Bind locally for the demo. Avoid exposing the simulated identity endpoint publicly.
+Local endpoints: `http://127.0.0.1:8000/health` and `http://127.0.0.1:8000/docs`. Bind locally for the demo. The demo has no authentication or authorization; keep it local and use synthetic data only.
 
 ## Configuration
 
-Provide a `.env.example` with placeholders. Keep real `.env` files, virtual environments, caches and raw private logs out of Git. Do not require a live API key to import the app, run offline tests, or respond to `/health`. Resolve model configuration lazily or inject a fake model for tests. Fail clearly when a live model is requested but not configured.
+Provide a `.env.example` with placeholders. Keep real `.env` files, virtual environments, caches and raw private logs out of Git. Do not require a live API key to import the app, run offline tests, or respond to `/health`. Resolve model configuration lazily; do not introduce a fake-model injection mechanism. Fail clearly when a live model is requested but not configured.
 
 ```dotenv
 OPENROUTER_API_KEY=
@@ -60,14 +60,19 @@ The model is an initial configurable candidate, not a guarantee of availability.
 Use `SecretStr` or equivalent secret-safe handling. Centralize configuration in `app/core/config.py` and model construction in `app/core/llm.py`. Temperature belongs to the chat model, not `create_agent()`. Example integration shape (verify against locked package):
 
 ```python
-from langchain_openrouter import ChatOpenRouter
+from langchain_openai import ChatOpenAI
 from langchain.agents import create_agent
 
-model = ChatOpenRouter(model=settings.llm_model, temperature=settings.llm_temperature)
+model = ChatOpenAI(
+    model=settings.llm_model,
+    base_url=settings.openrouter_url,
+    api_key=settings.openrouter_api_key,
+    temperature=settings.llm_temperature,
+)
 agent = create_agent(model=model, tools=[], system_prompt=SYSTEM_PROMPT)
 ```
 
-The actual model factory must pass the configured secret safely, configure supported timeout/retry/routing parameters and avoid accidental network calls during construction/tests. Use `openrouter_provider` for provider routing with `allow_fallbacks=False` and `require_parameters=True` during controlled comparisons; use a verified provider identifier when pinning. Never send unsupported parameters merely to preserve a sample. Use `await agent.ainvoke(...)` in async request handlers. Use request-local context or closures for tool dependencies. The `@tool` decorator alone does not ensure model arguments are correct.
+The actual model factory must pass the configured secret safely, configure supported timeout/retry/routing parameters and avoid accidental network calls during construction/tests. Pass OpenRouter provider routing through `extra_body` with `allow_fallbacks=False` and `require_parameters=True` during controlled comparisons; use a verified provider identifier when pinning. Never send unsupported parameters merely to preserve a sample. Use `await agent.ainvoke(...)` in async request handlers. Use request-local context or closures for tool dependencies. The `@tool` decorator alone does not ensure model arguments are correct.
 
 ## Proposed module layout
 
