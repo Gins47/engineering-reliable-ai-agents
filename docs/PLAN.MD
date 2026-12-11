@@ -5,6 +5,8 @@
 **Status:** In progress  
 **Scope:** Article 1 only. Follow `AGENTS.md`, `docs/SPEC.md` and `docs/TECH-STACK.md`.
 
+**Later decision:** Model configuration is validated at application startup; missing or invalid settings prevent all endpoints from starting. Earlier milestone acceptance and evidence below describe the behavior at that time.
+
 ## Execution rules
 
 Implement one milestone at a time in the order below unless the user explicitly requests otherwise. Do not skip acceptance checks. Update checkboxes only after verification, and add concise evidence under the milestone (commands, results, blockers). A failed or skipped check is not a pass. Ask for explicit approval before calling a billable live model or publishing/committing/pushing. Continue with offline implementation when a live experiment is blocked, but do not mark the experiment or final publication complete. No later-article implementation is included in this plan.
@@ -39,7 +41,7 @@ Implement one milestone at a time in the order below unless the user explicitly 
 
 ## M03 — Shared LangChain/OpenRouter model integration
 
-**Status:** In progress — model configuration implemented; agent integration checks deferred
+**Status:** Complete
 
 - [x] Implement centralized settings and model factory (`ChatOpenAI` via OpenRouter).
 - [x] Configure model slug, temperature, timeouts, retry/iteration limits and optional provider pin; keep secrets safe.
@@ -49,24 +51,24 @@ Implement one milestone at a time in the order below unless the user explicitly 
 
 **Acceptance:** Both future agents can use the same factory; ordinary tests and `/health` require no key; no external tracing by default. Offline checks pass. Record live smoke test separately as passed, failed or not run.
 
-**Evidence:** Model construction and missing-key behavior are tested offline. `uv run --offline --no-sync pytest -q` passed (19 tests), as did Ruff lint and format checks using a temporary uv cache. `uv run --offline --no-sync python -m scripts.openrouter_smoke` is an optional billable live check; not run. The installed model fields and OpenRouter's integration and provider-routing documentation were checked. Overall invocation timeout and sanitized upstream API responses remain for M04, when actual callers exist.
+**Evidence:** Model construction and missing-key behavior are tested offline. `uv run --offline --no-sync pytest -q` passed (19 tests), as did Ruff lint and format checks using a temporary uv cache. `uv run --offline --no-sync python -m scripts.openrouter_smoke` is an optional billable live check. The installed model fields and OpenRouter's integration and provider-routing documentation were checked. Overall invocation timeout and sanitized upstream API responses were added in M04.
 
-The user reported a successful `OK` response from a separate `ChatOpenAI` diagnostic using OpenRouter. The shared factory and smoke script now use `ChatOpenAI`; the updated shared-factory smoke test has not yet been run live. Provider-specific routing and tool calling remain to be verified live.
+The user reported a successful `OK` response from a separate `ChatOpenAI` diagnostic and subsequently confirmed the shared OpenRouter setup works. These checks were run by the user. Provider-specific routing and tool calling remain to be verified live.
 
 ## M04 — Version 1: prompt-based refund agent
 
-**Status:** Not started
+**Status:** Complete
 
-- [ ] Implement the first agent with `create_agent(model=..., tools=[], system_prompt=...)`.
-- [ ] Define policy rules and evaluation order in its system prompt. Include interpretation guidance and eligibility-only scope.
-- [ ] Pass retrieved order data and customer message separately; do not include full dataset.
-- [ ] Invoke asynchronously; request basic JSON output and parse strictly. Do not use `response_format` or the domain evaluator to fix model decisions.
-- [ ] Expose `POST /refunds/prompt-based`; look up the order before model invocation and set order ID in application.
-- [ ] Add focused offline tests for existing routing, parsing and error handling.
+- [x] Implement the first agent with `create_agent(model=..., tools=[], system_prompt=...)`.
+- [x] Define policy rules and evaluation order in its system prompt. Include interpretation guidance and eligibility-only scope.
+- [x] Pass retrieved order data and customer message separately; do not include full dataset.
+- [x] Invoke asynchronously; request basic JSON output and parse strictly. Do not use `response_format` or the domain evaluator to fix model decisions.
+- [x] Expose `POST /refunds/prompt-based`; look up the order before model invocation and set order ID in application.
+- [x] Add focused offline tests for existing routing, parsing and error handling.
 
 **Acceptance:** Endpoint accepts the contract in SPEC.md, calls a no-tool agent only after the requested order is found, returns valid baseline decisions or explicit failures. Output is labelled/documented as model-generated. No financial operation or deterministic refund evaluator exists in this path. Offline checks pass.
 
-**Evidence:** Pending.
+**Evidence:** Focused offline route and agent tests verify order lookup, no-tool invocation, response validation, and sanitized failures. Full offline test suite passed (21 tests); Ruff lint and format checks passed. No live refund-agent request was made; model behavior remains to be evaluated in M05.
 
 ## M05 — Baseline experiments and article Sections 3–4
 

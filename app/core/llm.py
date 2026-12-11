@@ -8,9 +8,6 @@ from app.core.config import Settings
 def create_llm(settings: Settings | None = None) -> ChatOpenAI:
     """Create a configured model without making a provider request."""
     settings = settings or Settings()
-    if not settings.openrouter_api_key.get_secret_value().strip():
-        raise ValueError("OPENROUTER_API_KEY is required to use the model")
-
     provider = None
     if settings.llm_provider.strip():
         provider = {

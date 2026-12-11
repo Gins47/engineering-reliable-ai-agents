@@ -54,8 +54,10 @@ def test_rejects_duplicate_orders(tmp_path: Path) -> None:
         OrderRepository(path)
 
 
-def test_application_initializes_repository() -> None:
+def test_application_initializes_repository(monkeypatch: pytest.MonkeyPatch) -> None:
     """Initialize order data when the application starts."""
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setenv("LLM_MODEL", "test-model")
     with TestClient(main_app) as client:
         assert client.get("/health").status_code == 200
         assert main_app.state.order_repository.get("ORD-1004").remaining_amount == 850

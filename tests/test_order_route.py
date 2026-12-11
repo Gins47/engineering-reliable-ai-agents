@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.api.dependencies import order_repository
@@ -10,8 +11,10 @@ from app.main import app
 from app.repositories.order_repository import OrderRepository
 
 
-def test_order_details(tmp_path: Path) -> None:
+def test_order_details(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Return orders for either customer and 404 for a missing ID."""
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setenv("LLM_MODEL", "test-model")
     orders = [
         {
             "order_id": "OWN",

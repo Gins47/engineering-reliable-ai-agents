@@ -43,7 +43,7 @@ Local endpoints: `http://127.0.0.1:8000/health` and `http://127.0.0.1:8000/docs`
 
 ## Configuration
 
-Provide a `.env.example` with placeholders. Keep real `.env` files, virtual environments, caches and raw private logs out of Git. Do not require a live API key to import the app, run offline tests, or respond to `/health`. Resolve model configuration lazily; do not introduce a fake-model injection mechanism. Fail clearly when a live model is requested but not configured.
+Provide a `.env.example` with placeholders. Keep real `.env` files, virtual environments, caches and raw private logs out of Git. Validate model configuration at application startup; missing or invalid settings prevent startup. Importing the app and running offline tests require no live API key. The health endpoint makes no provider call. Do not introduce a fake-model injection mechanism.
 
 ```dotenv
 OPENROUTER_API_KEY=

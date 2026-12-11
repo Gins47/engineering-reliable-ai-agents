@@ -1,7 +1,7 @@
 """Offline checks for shared model configuration."""
 
 import pytest
-from pydantic import SecretStr
+from pydantic import SecretStr, ValidationError
 
 from app.core.config import Settings
 from app.core.llm import create_llm
@@ -33,7 +33,6 @@ def test_model_configuration() -> None:
 
 
 def test_missing_api_key() -> None:
-    """Report missing credentials only when a model is requested."""
-    settings = Settings(_env_file=None, openrouter_api_key=SecretStr(""), llm_model="test-model")
-    with pytest.raises(ValueError, match="OPENROUTER_API_KEY"):
-        create_llm(settings)
+    """Reject missing credentials when settings are loaded."""
+    with pytest.raises(ValidationError, match="OPENROUTER_API_KEY"):
+        Settings(_env_file=None, openrouter_api_key=SecretStr(""), llm_model="test-model")

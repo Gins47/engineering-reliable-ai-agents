@@ -63,6 +63,8 @@ Interpretation guidance for both agents: do not guess missing amounts, silently 
 | POST | `/refunds/prompt-based` | Version 1 baseline |
 | POST | `/refunds/tool-based` | Version 2 tool-driven evaluation |
 
+Model settings, including a non-blank OpenRouter API key, are validated at application startup. Invalid settings prevent startup; validation does not make a provider request or verify the key with OpenRouter.
+
 Both POST endpoints accept the same body:
 
 ```json
