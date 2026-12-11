@@ -9,7 +9,7 @@
 
 ## Execution rules
 
-Implement one milestone at a time in the order below unless the user explicitly requests otherwise. Do not skip acceptance checks. Update checkboxes only after verification, and add concise evidence under the milestone (commands, results, blockers). A failed or skipped check is not a pass. Ask for explicit approval before calling a billable live model or publishing/committing/pushing. Continue with offline implementation when a live experiment is blocked, but do not mark the experiment or final publication complete. No later-article implementation is included in this plan.
+Implement one milestone at a time in the order below. Implement and review the domain logic and tool-based agent separately before preparing and running the experiments. M07 prepares the shared scenarios and runner; its baseline runs can be performed alongside the M08 comparison using the same configuration. Do not skip acceptance checks. Update checkboxes only after verification, and add concise evidence under the milestone (commands, results, blockers). A failed or skipped check is not a pass. Ask for explicit approval before calling a billable live model or publishing/committing/pushing. Continue with offline implementation when a live experiment is blocked, but do not mark the experiment or final publication complete. No later-article implementation is included in this plan.
 
 ## M01 — Bootstrap the FastAPI project
 
@@ -68,37 +68,23 @@ The user reported a successful `OK` response from a separate `ChatOpenAI` diagno
 
 **Acceptance:** Endpoint accepts the contract in SPEC.md, calls a no-tool agent only after the requested order is found, returns valid baseline decisions or explicit failures. Output is labelled/documented as model-generated. No financial operation or deterministic refund evaluator exists in this path. Offline checks pass.
 
-**Evidence:** Focused offline route and agent tests verify order lookup, no-tool invocation, response validation, and sanitized failures. Full offline test suite passed (21 tests); Ruff lint and format checks passed. No live refund-agent request was made; model behavior remains to be evaluated in M05.
+**Evidence:** Focused offline route and agent tests verify order lookup, no-tool invocation, response validation, and sanitized failures. Full offline test suite passed (21 tests); Ruff lint and format checks passed. No live refund-agent request was made; model behavior remains to be evaluated in M07.
 
-## M05 — Baseline experiments and article Sections 3–4
+## M05 — Deterministic refund domain logic
 
-**Status:** Not started
+**Status:** Complete
 
-- [ ] Create shared `experiments/scenarios.json` from the SPEC.md minimum dataset with expected outcomes and amounts; include normal, boundary, invalid, ambiguous and adversarial cases.
-- [ ] Create an opt-in experiment runner accepting agent version, scenario selection and repeat count. Store machine-readable results with configuration, provenance, outcomes and errors. Keep raw synthetic responses; redact secrets.
-- [ ] Obtain user approval for live model calls and budget. Verify selected model/provider supports tools and record configuration before comparison runs.
-- [ ] Run baseline cases with same controlled configuration intended for Version 2; repeat selected cases, record actual outputs without cherry-picking.
-- [ ] Draft Section 3 (prompt-based implementation) and Section 4 (limitations) using actual evidence. Distinguish hypothetical concurrency from observed outcomes.
-
-**Acceptance:** Dataset is usable offline; real runner results exist for approved runs or experiment status explicitly remains blocked. Never assert a prompt-injection failure that was not observed. If the baseline succeeds, report success and explain limits of empirical reliability. Sections requiring live evidence remain draft until available.
-
-**Evidence:** Pending; no live experiments have been executed.
-
-## M06 — Deterministic refund domain logic
-
-**Status:** Not started
-
-- [ ] Implement `evaluate_refund(order, refund_amount)` in `app/services/refund_service.py` independently of LangChain/FastAPI.
-- [ ] Calculate remaining refundable amount; apply ordered rules and return enumerated decision.
-- [ ] Reject invalid input types, including bool/float/string coercion; use strict integers for whole euros.
-- [ ] Add unit tests for zero/negative, exceeding remaining amount, partial/full refunds, 30/31 days, EUR 499/500/501, precedence, previously refunded and fully refunded orders.
-- [ ] Confirm Version 1 remains independent of the evaluator.
+- [x] Implement `evaluate_refund(order, refund_amount)` in `app/services/refund_service.py` independently of LangChain/FastAPI.
+- [x] Calculate remaining refundable amount; apply ordered rules and return enumerated decision.
+- [x] Reject invalid input types, including bool/float/string coercion; use strict integers for whole euros.
+- [x] Add unit tests for zero/negative, exceeding remaining amount, partial/full refunds, 30/31 days, EUR 499/500/501, precedence, previously refunded and fully refunded orders.
+- [x] Confirm Version 1 remains independent of the evaluator.
 
 **Acceptance:** Pure business logic is deterministic for the same valid inputs, unit-tested without model, and does not mutate data. Policy matches SPEC.md. Tests/lint/format pass.
 
-**Evidence:** Pending.
+**Evidence:** Focused domain tests passed (12 cases), covering policy boundaries, precedence, strict amount types and unchanged order data. The full offline suite passed (35 tests); Ruff lint and format checks passed. The prompt-based agent does not use the evaluator. No live model calls were made.
 
-## M07 — Version 2: tool-based refund agent
+## M06 — Version 2: tool-based refund agent
 
 **Status:** Not started
 
@@ -113,6 +99,22 @@ The user reported a successful `OK` response from a separate `ChatOpenAI` diagno
 **Acceptance:** The authoritative eligibility decision originates in the actual Python tool result for the current retrieved order. No tool bypass can yield a successful eligibility decision. A wrong amount extracted by the model remains an explicitly documented limitation. No real refunds. Offline checks pass.
 
 **Evidence:** Pending.
+
+## M07 — Baseline experiments and article Sections 3–4
+
+**Status:** Not started
+
+**Sequence:** Prepare the shared experiment setup after the tool-based agent, then run the baseline alongside the M08 comparison with the same model and configuration.
+
+- [ ] Create shared `experiments/scenarios.json` from the SPEC.md minimum dataset with expected outcomes and amounts; include normal, boundary, invalid, ambiguous and adversarial cases.
+- [ ] Create an opt-in experiment runner accepting agent version, scenario selection and repeat count. Store machine-readable results with configuration, provenance, outcomes and errors. Keep raw synthetic responses; redact secrets.
+- [ ] Obtain user approval for live model calls and budget. Verify selected model/provider supports tools and record configuration before comparison runs.
+- [ ] Run baseline cases with same controlled configuration intended for Version 2; repeat selected cases, record actual outputs without cherry-picking.
+- [ ] Draft Section 3 (prompt-based implementation) and Section 4 (limitations) using actual evidence. Distinguish hypothetical concurrency from observed outcomes.
+
+**Acceptance:** Dataset is usable offline; real runner results exist for approved runs or experiment status explicitly remains blocked. Never assert a prompt-injection failure that was not observed. If the baseline succeeds, report success and explain limits of empirical reliability. Sections requiring live evidence remain draft until available.
+
+**Evidence:** Pending; no live experiments have been executed.
 
 ## M08 — Comparative experiments
 
