@@ -86,19 +86,19 @@ The user reported a successful `OK` response from a separate `ChatOpenAI` diagno
 
 ## M06 — Version 2: tool-based refund agent
 
-**Status:** Not started
+**Status:** Complete
 
-- [ ] Expose the evaluator through exactly one tool, `check_refund_eligibility(refund_amount: int)`; use strict schema validation.
-- [ ] Bind the retrieved order via request-local closure or supported LangChain runtime context. No global mutable order; no model-supplied identity or balance.
-- [ ] Define a concise role/tool-use prompt without eligibility thresholds. Create agent with shared model and `create_agent()`.
-- [ ] Capture actual successful tool result and evaluated amount; enforce the one-successful-evaluation rule. Treat missing, invalid, conflicting or multiple evaluation calls as specified errors, except valid tool-less clarification/invalid-input outcomes.
-- [ ] Expose `POST /refunds/tool-based` with same request/response contract and shared order lookup.
-- [ ] Ensure final model prose cannot overwrite tool-derived decision or amount; use a deterministic safe explanation where necessary.
-- [ ] Add focused offline tests for existing tool validation, result handling and request context isolation.
+- [x] Expose the evaluator through exactly one tool, `check_refund_eligibility(refund_amount: int)`; use strict schema validation.
+- [x] Bind the retrieved order via request-local closure or supported LangChain runtime context. No global mutable order; no model-supplied identity or balance.
+- [x] Define a concise role/tool-use prompt without eligibility thresholds. Create agent with shared model and `create_agent()`.
+- [x] Capture actual successful tool result and evaluated amount; enforce the one-successful-evaluation rule. Treat missing, invalid, conflicting or multiple evaluation calls as specified errors, except valid tool-less clarification/invalid-input outcomes.
+- [x] Expose `POST /refunds/tool-based` with same request/response contract and shared order lookup.
+- [x] Ensure final model prose cannot overwrite tool-derived decision or amount; use a deterministic safe explanation where necessary.
+- [x] Add focused offline tests for existing tool validation, result handling and request context isolation.
 
 **Acceptance:** The authoritative eligibility decision originates in the actual Python tool result for the current retrieved order. No tool bypass can yield a successful eligibility decision. A wrong amount extracted by the model remains an explicitly documented limitation. No real refunds. Offline checks pass.
 
-**Evidence:** Pending.
+**Evidence:** Focused offline tests cover strict tool input, separate order contexts, tool-derived decisions, bypass and multiple-call rejection, clarification, lookup and sanitized errors. The full offline suite passed (38 tests); Ruff lint and format checks passed. No live model calls were made; provider tool-calling compatibility remains unverified.
 
 ## M07 — Baseline experiments and article Sections 3–4
 
