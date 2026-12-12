@@ -61,6 +61,7 @@ async def test_agent_uses_tool_result_and_rejects_bypasses() -> None:
 
         agent.ainvoke.side_effect = invoke
         result = await evaluate_tool(order(800), "refund 600", settings)
+        assert agent.ainvoke.call_args.kwargs["config"]["run_name"] == "tool-based-refund"
         assert result.refund_amount == 600
         assert result.decision == "REQUIRES_APPROVAL"
         assert "approval" in result.message

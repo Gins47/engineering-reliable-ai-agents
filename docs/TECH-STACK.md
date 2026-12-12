@@ -117,7 +117,7 @@ Add Python package `__init__.py` files where needed. Create directories and modu
 
 ## Deferred technologies — not approved for current implementation
 
-Potential later additions: LangChain structured outputs, LangChain retrieval, PostgreSQL/pgvector, hybrid search/re-ranking, explicit LangGraph `StateGraph`, durable checkpoints, human approval, MCP, transactional persistence/idempotency, Langfuse and evaluation tooling. No Docker, Redis, frontend, CI/CD infrastructure or cloud deployment for Article 1. Do not install these packages or scaffold features in anticipation of later articles.
+Langfuse is available for optional, explicitly enabled LangChain tracing. Potential later additions: LangChain structured outputs, LangChain retrieval, PostgreSQL/pgvector, hybrid search/re-ranking, explicit LangGraph `StateGraph`, durable checkpoints, human approval, MCP, transactional persistence/idempotency and evaluation tooling. No Docker, Redis, frontend, CI/CD infrastructure or cloud deployment for Article 1. Do not install these packages or scaffold features in anticipation of later articles.
 
 ## Official reference material
 

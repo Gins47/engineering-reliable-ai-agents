@@ -37,6 +37,7 @@ async def test_agent_invokes_without_tools_and_validates_json() -> None:
         assert result.refund_amount == 15
         assert result.decision == "ELIGIBLE"
         assert create.call_args.kwargs["tools"] == []
+        assert agent.ainvoke.call_args.kwargs["config"]["run_name"] == "prompt-based-refund"
         messages = agent.ainvoke.call_args.args[0]["messages"]
         assert isinstance(messages[0], SystemMessage)
         assert '"remaining_amount": 15' in messages[0].content

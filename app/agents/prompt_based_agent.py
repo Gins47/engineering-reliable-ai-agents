@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.config import Settings
 from app.core.llm import create_llm
+from app.core.tracing import agent_config
 from app.schemas.order import Order
 from app.schemas.refund import RefundDecision
 
@@ -57,7 +58,7 @@ async def evaluate_prompt(order: Order, message: str, settings: Settings) -> Pro
                     HumanMessage(content=message),
                 ]
             },
-            config={"recursion_limit": settings.agent_recursion_limit},
+            config=agent_config(settings, "prompt-based-refund"),
         ),
         timeout=settings.llm_timeout_seconds,
     )

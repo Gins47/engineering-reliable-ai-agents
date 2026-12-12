@@ -15,9 +15,9 @@ The experiment isolates rule evaluation. Both versions use the same order lookup
 
 ## 2. Scope for Article 1
 
-In scope: stateless FastAPI endpoints, synthetic JSON data, shared order lookup, LangChain `create_agent()` with OpenRouter, pure Python refund rules, one tool, basic API/tool input validation, offline automated tests, opt-in live model experiments and article drafts.
+In scope: stateless FastAPI endpoints, synthetic JSON data, shared order lookup, LangChain `create_agent()` with OpenRouter, pure Python refund rules, one tool, basic API/tool input validation, offline automated tests, optional Langfuse tracing, opt-in live model experiments and article drafts.
 
-Out of scope: user login/JWT, conversational memory, product/line-item returns, return verification, taxes, shipping/discount allocation, fractional euros or foreign currency, payment integration, database, actual approval workflow, concurrency-safe refund execution, frontend, Docker/cloud deployment, RAG, explicit LangGraph workflows, advanced structured model outputs, MCP and evaluation/observability platforms. LangChain's internal use of LangGraph is acceptable. Basic tests and safety validation are required now, not deferred.
+Out of scope: user login/JWT, conversational memory, product/line-item returns, return verification, taxes, shipping/discount allocation, fractional euros or foreign currency, payment integration, database, actual approval workflow, concurrency-safe refund execution, frontend, Docker/cloud deployment, RAG, explicit LangGraph workflows, advanced structured model outputs, MCP and evaluation platforms. LangChain's internal use of LangGraph is acceptable. Basic tests and safety validation are required now, not deferred.
 
 ## 3. Data model
 

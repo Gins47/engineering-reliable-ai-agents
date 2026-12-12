@@ -9,6 +9,7 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from app.agents.prompt_based_agent import PromptResult
 from app.core.config import Settings
 from app.core.llm import create_llm
+from app.core.tracing import agent_config
 from app.schemas.order import Order
 from app.schemas.refund import RefundDecision
 from app.tools.refund_tools import create_refund_tool
@@ -52,7 +53,7 @@ async def evaluate_tool(order: Order, message: str, settings: Settings) -> Promp
                     HumanMessage(content=message),
                 ]
             },
-            config={"recursion_limit": settings.agent_recursion_limit},
+            config=agent_config(settings, "tool-based-refund"),
         ),
         timeout=settings.llm_timeout_seconds,
     )

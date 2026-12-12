@@ -30,6 +30,13 @@ the refund rules. The model still interprets the requested amount and can extrac
 incorrectly. This endpoint also calls OpenRouter and may use credits; it does not process
 a refund.
 
+To inspect both agents in Langfuse, set `LANGFUSE_ENABLED=true` and provide
+`LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, and the appropriate `LANGFUSE_BASE_URL`
+in `.env`, then restart the app. Tracing is disabled by default. When enabled,
+Langfuse receives agent inputs and outputs, including synthetic order context, customer
+messages, model responses, and tool activity. Use synthetic data only. Trace delivery
+is asynchronous; the app flushes pending events on shutdown.
+
 Run the offline checks with:
 
 ```bash

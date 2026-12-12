@@ -8,6 +8,7 @@ dependencies = [
     "fastapi>=0.166.0",
     "langchain>=1.5.3",
     "langchain-openai>=1.8.8",
+    "langfuse>=5.3.0",
     "pydantic-settings>=2.16.4",
     "uvicorn[standard]>=0.56.0",
 ]
